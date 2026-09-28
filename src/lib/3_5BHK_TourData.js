@@ -39,6 +39,12 @@ export const tourData3_5BHK = {   // <-- was: var APP_DATA =
           "target": "16-kids_bedroom_1"
         },
         {
+           "yaw": 0.11232409478416,
+          "pitch": -0.01780780529901037,
+          "rotation": 0,
+          "target": "6-master_bedroom_view1"
+        },
+        {
           "yaw": 0.40801232409478416,
           "pitch": -0.12780780529901037,
           "rotation": 0,
