@@ -92,7 +92,7 @@ export const minimap45 = buildMinimap({
   ],
 });
 
-// ---- 3 BHK ----
+// ---- 3.5 BHK ----
 //
 // Bedroom-1 on the plan is the master suite (walk-in wardrobe, en-suite,
 // balcony), Bedroom-2 the kids' room and Bedroom-3 the guest room, reached
@@ -103,9 +103,9 @@ export const minimap45 = buildMinimap({
 // 10°. The few large ones are all hotspots the author put on a doorway rather
 // than aimed at the next camera — the balcony's sliding door at the far end
 // of the living room, the kids' room door, the utility's folding door.
-export const minimap3BHK = buildMinimap({
-  image: "/images/floorplan_3-BHK.webp",
-  title: "3 BHK Floor Plan",
+export const minimap35 = buildMinimap({
+  image: "/images/floorplan_3.5-BHK.webp",
+  title: "3.5 BHK Floor Plan",
   source: { width: 957, height: 622 },
   crop: { x: 0.0564, y: 0.0193, w: 0.8861, h: 0.9775 },
   points: [

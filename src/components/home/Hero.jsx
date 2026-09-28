@@ -102,8 +102,8 @@ export default function Hero({ revealed }) {
               "View" is for screen readers only: with it showing, a pair of
               these is ~340px wide, and the desktop column has 264px at 1280. */}
           <div className="mt-9 grid w-full max-w-[420px] grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:max-w-[460px]">
-            <EnterButton href="/tour/3-bhk">
-              <span className="sr-only">View </span>3 BHK
+            <EnterButton href="/tour/3-5-bhk">
+              <span className="sr-only">View </span>3.5 BHK
             </EnterButton>
             <EnterButton href="/tour/4-5-bhk">
               <span className="sr-only">View </span>4.5 BHK

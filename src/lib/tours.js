@@ -8,19 +8,19 @@
 // should start.
 
 import { tourData } from "./tourData";
-import { tourData3BHK } from "./3BHk_TourData";
-import { minimap3BHK, minimap45 } from "./minimapData";
+import { tourData3_5BHK } from "./3_5BHK_TourData";
+import { minimap35, minimap45 } from "./minimapData";
 
 export const TOURS = {
-  "3-bhk": {
-    slug: "3-bhk",
-    label: "3 BHK",
-    data: tourData3BHK,
-    tiles: "/tour/tiles3BHK",
+  "3-5-bhk": {
+    slug: "3-5-bhk",
+    label: "3.5 BHK",
+    data: tourData3_5BHK,
+    tiles: "/tour/tiles3_5BHK",
     // Shot from the entrance foyer, looking down into the living room — the
     // view a visitor gets walking in through the front door.
     firstScene: "5-livingroom_3",
-    minimap: minimap3BHK,
+    minimap: minimap35,
   },
   "4-5-bhk": {
     slug: "4-5-bhk",
@@ -28,7 +28,7 @@ export const TOURS = {
     data: tourData,
     tiles: "/tour/tiles",
     // The entrance foyer, looking down into the living room — the same
-    // "walk in through the front door" opening as the 3 BHK.
+    // "walk in through the front door" opening as the 3.5 BHK.
     firstScene: "17-foyer",
     minimap: minimap45,
   },

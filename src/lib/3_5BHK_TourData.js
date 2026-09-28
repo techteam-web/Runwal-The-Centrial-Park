@@ -1,7 +1,7 @@
-// src/lib/3BHk_TourData.js — the 3 BHK Marzipano export.
+// src/lib/3_5BHK_TourData.js — the 3.5 BHK Marzipano export.
 
 
-export const tourData3BHK = {   // <-- was: var APP_DATA =
+export const tourData3_5BHK = {   // <-- was: var APP_DATA =
   "scenes": [
     {
       "id": "0-kids_bedroom_2",
