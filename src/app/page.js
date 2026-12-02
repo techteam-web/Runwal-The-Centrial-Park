@@ -11,8 +11,8 @@ export default function HomePage() {
 
   return (
     <>
-      {/* The hero renders underneath from the start — the loader needs it laid
-          out so it can measure where to fly the logo to. */}
+      {/* The hero renders underneath from the start, so it is already laid
+          out when the intro video fades away over it. */}
       <Hero revealed={introDone} />
       <IntroLoader onFinish={handleIntroFinish} />
     </>

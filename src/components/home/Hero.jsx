@@ -4,9 +4,8 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import EnterButton from "./EnterButton";
 
-// `revealed` flips once the intro loader has handed the logo over. Until
-// then everything except the logo slot stays hidden, so nothing pops in
-// behind the loader.
+// `revealed` flips once the intro video has finished. Until then the logo
+// and the copy stay hidden, so nothing pops in behind the video.
 export default function Hero({ revealed }) {
   const copyRef = useRef(null);
   const logoRef = useRef(null);
@@ -15,8 +14,8 @@ export default function Hero({ revealed }) {
     if (!revealed) return;
 
     const ctx = gsap.context(() => {
-      // Normally the loader has already lit the logo as part of its handoff.
-      // On a repeat visit there was no loader, so make sure it's visible.
+      // The intro video fades away over this, so the logo can simply be lit
+      // here — the dissolve already eases it in.
       gsap.set(logoRef.current, { opacity: 1 });
 
       gsap.fromTo(
