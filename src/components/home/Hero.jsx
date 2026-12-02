@@ -64,6 +64,9 @@ export default function Hero({ revealed }) {
             panel's own right edge, so it follows the column at every width. */}
         <div className="pointer-events-none absolute inset-y-0 left-full hidden w-[45%] bg-gradient-to-r from-forest-deep/85 via-forest-deep/25 to-transparent lg:block" />
 
+        {/* Phones and tablets: pinned to the panel's top-right corner, out of
+            the copy's way. Desktop: back in the column's flow, above the
+            heading. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={logoRef}
@@ -72,11 +75,11 @@ export default function Hero({ revealed }) {
           alt="Runwal"
           width={72}
           height={93}
-          className="h-auto w-[68px] opacity-0 sm:w-20 lg:w-[84px] xl:w-[92px]"
+          className="absolute top-6 right-6 h-auto w-[68px] opacity-0 sm:top-8 sm:right-8 sm:w-20 lg:static lg:w-[84px] xl:w-[92px]"
         />
 
         <div ref={copyRef}>
-          <div className="mt-8 h-px w-16 bg-mint/60 lg:w-20" />
+          <div className="h-px w-16 bg-mint/60 lg:mt-8 lg:w-20" />
 
           <h1 className="pointer-events-none mt-6">
             {/* eslint-disable-next-line @next/next/no-img-element */}
