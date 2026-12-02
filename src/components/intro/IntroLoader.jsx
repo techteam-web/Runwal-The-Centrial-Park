@@ -15,11 +15,9 @@ import { gsap } from "gsap";
 // skip, so the intro would never play while you're working on it.
 let introPlayed = false;
 
-// The wordmark — the same file the hero shows, so the handoff flight lands
-// one image exactly on top of the other.
-const LOGO_SRC = "/images/runwal-central-park-logo.webp";
-// The exported file's own proportions (1000 x 282).
-const LOGO_ASPECT = "1000 / 282";
+// The mark's own proportions, from the SVG's viewBox.
+const LOGO_WIDTH = 190;
+const LOGO_HEIGHT = Math.round((LOGO_WIDTH * 131) / 101);
 
 // The brand film that plays once the count reaches 100, before the shift
 // into the hero. Portrait 1080 x 1920 on a flat cream ground.
@@ -36,6 +34,8 @@ export default function IntroLoader({ onFinish }) {
   const plateRef = useRef(null);
   const logoRef = useRef(null);
   const fillRef = useRef(null);
+  const outlineRef = useRef(null);
+  const strokeRef = useRef(null);
   const counterRef = useRef(null);
   const meterRef = useRef(null);
   const metaRef = useRef(null);
@@ -69,11 +69,21 @@ export default function IntroLoader({ onFinish }) {
       const plate = plateRef.current;
       const logo = logoRef.current;
       const fill = fillRef.current;
+      const outline = outlineRef.current;
+      const stroke = strokeRef.current;
       const counter = counterRef.current;
       const meter = meterRef.current;
       const meta = metaRef.current;
       const film = filmRef.current;
       const video = videoRef.current;
+
+      // The outline is drawn by walking a dash the length of the whole path
+      // back to zero, so the stroke appears to be traced on.
+      const length = stroke.getTotalLength();
+      gsap.set(stroke, {
+        strokeDasharray: length,
+        strokeDashoffset: length,
+      });
 
       const progress = { value: 0 };
 
@@ -88,7 +98,7 @@ export default function IntroLoader({ onFinish }) {
         )
         // Everything the count drives is written from this one tween's
         // onUpdate. Separate tweens per property would let the number, the
-        // meter and the fill drift apart from each other.
+        // meter, the outline and the fill drift apart from each other.
         .to(
           progress,
           {
@@ -101,17 +111,20 @@ export default function IntroLoader({ onFinish }) {
               counter.textContent = String(Math.round(value)).padStart(3, "0");
 
               gsap.set(meter, { scaleX: value / 100 });
-              // Clipping from the right edge inward means the wordmark is
-              // written on left to right as the number climbs.
+              gsap.set(stroke, {
+                strokeDashoffset: length * (1 - value / 100),
+              });
+              // Clipping from the top edge downward means the solid mark
+              // fills up from its base as the number climbs.
               gsap.set(fill, {
-                clipPath: `inset(0 ${100 - value}% 0 0)`,
+                clipPath: `inset(${100 - value}% 0 0 0)`,
               });
             },
           },
           0
         )
         // A slow swell across the whole draw, so the mark feels alive rather
-        // than static while the count climbs.
+        // than static while the stroke travels.
         .fromTo(
           logo,
           { scale: 0.94 },
@@ -184,6 +197,14 @@ export default function IntroLoader({ onFinish }) {
           },
         });
 
+        // The traced outline is an intro flourish; the hero's mark has no
+        // such rim, so it has to be gone before the two are swapped.
+        handoff.to(outline, {
+          opacity: 0,
+          duration: 0.4,
+          ease: "power2.in",
+        });
+
         // No hero to hand off to (a layout change, or this loader reused
         // somewhere else) — just get out of the way.
         if (!heroPanel || !heroLogo) {
@@ -198,11 +219,17 @@ export default function IntroLoader({ onFinish }) {
         const to = heroLogo.getBoundingClientRect();
 
         handoff
-          .to(plate, {
-            width: heroPanel.getBoundingClientRect().width,
-            duration: 1.15,
-            ease: "power4.inOut",
-          })
+          .to(
+            plate,
+            {
+              width: heroPanel.getBoundingClientRect().width,
+              duration: 1.15,
+              ease: "power4.inOut",
+            },
+            // Overlaps the tail of the rim fade rather than queueing behind
+            // it, so the shift doesn't feel like it stalls first.
+            "-=0.25"
+          )
           .to(
             logo,
             {
@@ -263,18 +290,44 @@ export default function IntroLoader({ onFinish }) {
         <div
           ref={logoRef}
           className="relative"
-          style={{ width: "min(320px, 72vw)", aspectRatio: LOGO_ASPECT }}
+          style={{ width: LOGO_WIDTH, height: LOGO_HEIGHT }}
         >
-          {/* The wordmark, clipped away to start and uncovered as the count
-              climbs. */}
+          {/* The solid mark, clipped away to start and uncovered as the
+              count climbs. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={fillRef}
-            src={LOGO_SRC}
-            alt="Runwal The Central Park"
+            src="/runwalLogo.svg"
+            alt="Runwal"
             className="absolute inset-0 h-full w-full"
-            style={{ clipPath: "inset(0 100% 0 0)" }}
+            style={{ clipPath: "inset(100% 0 0 0)" }}
           />
+
+          {/* The rim that traces itself around the mark. It matches the
+              plate in the artwork: 101 x 131 with an 8.5 corner radius. */}
+          <svg
+            ref={outlineRef}
+            viewBox="0 0 101 131"
+            fill="none"
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full"
+          >
+            {/* The inline dash hides the rim from the very first paint —
+                without it the stroke shows fully drawn until JS runs and
+                dashes it off. The measured path length replaces this
+                immediately; 460 only has to exceed the real ~445. */}
+            <rect
+              ref={strokeRef}
+              x="0.7"
+              y="0.7"
+              width="99.6"
+              height="129.6"
+              rx="8.2"
+              stroke="var(--color-sand)"
+              strokeWidth="1.1"
+              style={{ strokeDasharray: 460, strokeDashoffset: 460 }}
+            />
+          </svg>
         </div>
 
         {/* opacity 0 inline to match where the fade-in starts. Without it the

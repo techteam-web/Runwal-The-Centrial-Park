@@ -64,27 +64,29 @@ export default function Hero({ revealed }) {
             panel's own right edge, so it follows the column at every width. */}
         <div className="pointer-events-none absolute inset-y-0 left-full hidden w-[45%] bg-gradient-to-r from-forest-deep/85 via-forest-deep/25 to-transparent lg:block" />
 
-        {/* Phones and tablets: pinned to the panel's top-right corner, out of
-            the copy's way. Desktop: back in the column's flow, above the
-            heading. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={logoRef}
           data-hero-logo
-          src="/images/runwal-central-park-logo.webp"
-          alt="Runwal The Central Park"
-          width={1000}
-          height={282}
-          className="absolute top-6 right-6 h-auto w-[140px] opacity-0 sm:top-8 sm:right-8 sm:w-[180px] lg:static lg:w-[220px] xl:w-[250px]"
+          src="/runwalLogo.svg"
+          alt="Runwal"
+          width={72}
+          height={93}
+          className="h-auto w-[68px] opacity-0 sm:w-20 lg:w-[84px] xl:w-[92px]"
         />
 
         <div ref={copyRef}>
-          <div className="h-px w-16 bg-mint/60 lg:mt-8 lg:w-20" />
+          <div className="mt-8 h-px w-16 bg-mint/60 lg:w-20" />
 
-          <h1 className="pointer-events-none mt-6 font-display text-[clamp(2.05rem,12.5cqw,4rem)] leading-[1.1] text-sand-light">
-            Runwal
-            <br />
-            The Central Park
+          <h1 className="pointer-events-none mt-6">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/runwal-central-park-title.png"
+              alt="Runwal The Central Park, Pimpri-Chinchwad, Pune"
+              width={2062}
+              height={572}
+              className="h-auto w-full max-w-[420px] lg:max-w-[460px]"
+            />
           </h1>
 
           {/* One way in per unit, side by side. Two equal columns sized to the
