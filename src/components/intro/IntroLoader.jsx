@@ -15,20 +15,32 @@ import { gsap } from "gsap";
 // skip, so the intro would never play while you're working on it.
 let introPlayed = false;
 
-// The mark's own proportions, from the SVG's viewBox.
-const LOGO_WIDTH = 190;
-const LOGO_HEIGHT = Math.round((LOGO_WIDTH * 131) / 101);
+// The wordmark — the same file the hero shows, so the handoff flight lands
+// one image exactly on top of the other.
+const LOGO_SRC = "/images/runwal-central-park-logo.webp";
+// The exported file's own proportions (1000 x 282).
+const LOGO_ASPECT = "1000 / 282";
+
+// The brand film that plays once the count reaches 100, before the shift
+// into the hero. Portrait 1080 x 1920 on a flat cream ground.
+const VIDEO_SRC = "/video/End%20slide.mp4";
+// The film's ground colour, sampled from its frames. The letterbox around it
+// is painted the same so the edges of the video never show on any screen.
+const VIDEO_GROUND = "#fef6e9";
+// If the film stalls or never starts (a slow network, a browser refusing to
+// play it), stop waiting and carry on into the hero. The film is 9.75s.
+const VIDEO_TIMEOUT_MS = 16000;
 
 export default function IntroLoader({ onFinish }) {
   const rootRef = useRef(null);
   const plateRef = useRef(null);
   const logoRef = useRef(null);
   const fillRef = useRef(null);
-  const outlineRef = useRef(null);
-  const strokeRef = useRef(null);
   const counterRef = useRef(null);
   const meterRef = useRef(null);
   const metaRef = useRef(null);
+  const filmRef = useRef(null);
+  const videoRef = useRef(null);
 
   // Held in a ref so the intro effect below can stay on an empty dependency
   // list. The parent re-renders the moment we call this, and if the callback
@@ -47,7 +59,7 @@ export default function IntroLoader({ onFinish }) {
       return;
     }
 
-    const ctx = gsap.context(() => {
+    const ctx = gsap.context((self, contextSafe) => {
       // Held as locals, not read as refs.current inside the callbacks below.
       // ctx.revert() rewinds the count tween, which fires its onUpdate one
       // last time — and React detaches refs BEFORE it runs passive effect
@@ -57,23 +69,15 @@ export default function IntroLoader({ onFinish }) {
       const plate = plateRef.current;
       const logo = logoRef.current;
       const fill = fillRef.current;
-      const outline = outlineRef.current;
-      const stroke = strokeRef.current;
       const counter = counterRef.current;
       const meter = meterRef.current;
       const meta = metaRef.current;
-
-      // The outline is drawn by walking a dash the length of the whole path
-      // back to zero, so the stroke appears to be traced on.
-      const length = stroke.getTotalLength();
-      gsap.set(stroke, {
-        strokeDasharray: length,
-        strokeDashoffset: length,
-      });
+      const film = filmRef.current;
+      const video = videoRef.current;
 
       const progress = { value: 0 };
 
-      const intro = gsap.timeline({ onComplete: runHandoff });
+      const intro = gsap.timeline({ onComplete: runFilm });
 
       intro
         .fromTo(
@@ -84,7 +88,7 @@ export default function IntroLoader({ onFinish }) {
         )
         // Everything the count drives is written from this one tween's
         // onUpdate. Separate tweens per property would let the number, the
-        // meter, the outline and the fill drift apart from each other.
+        // meter and the fill drift apart from each other.
         .to(
           progress,
           {
@@ -97,20 +101,17 @@ export default function IntroLoader({ onFinish }) {
               counter.textContent = String(Math.round(value)).padStart(3, "0");
 
               gsap.set(meter, { scaleX: value / 100 });
-              gsap.set(stroke, {
-                strokeDashoffset: length * (1 - value / 100),
-              });
-              // Clipping from the top edge downward means the solid mark
-              // fills up from its base as the number climbs.
+              // Clipping from the right edge inward means the wordmark is
+              // written on left to right as the number climbs.
               gsap.set(fill, {
-                clipPath: `inset(${100 - value}% 0 0 0)`,
+                clipPath: `inset(0 ${100 - value}% 0 0)`,
               });
             },
           },
           0
         )
         // A slow swell across the whole draw, so the mark feels alive rather
-        // than static while the stroke travels.
+        // than static while the count climbs.
         .fromTo(
           logo,
           { scale: 0.94 },
@@ -124,6 +125,46 @@ export default function IntroLoader({ onFinish }) {
           duration: 0.45,
           ease: "power2.in",
         });
+
+      // THE FILM — fades up over the whole loader, plays through once, then
+      // fades away to reveal the plate and the mark exactly as they were, so
+      // the shift below picks up where the count left off.
+      //
+      // Muted because browsers only autoplay video without sound; playsInline
+      // keeps iOS from taking it full-screen in its own player.
+      let finished = false;
+      let timeout = 0;
+
+      const finishFilm = contextSafe(() => {
+        if (finished) return;
+        finished = true;
+        window.clearTimeout(timeout);
+
+        gsap.to(film, {
+          autoAlpha: 0,
+          duration: 0.7,
+          ease: "power2.inOut",
+          onComplete: () => {
+            video.pause();
+            runHandoff();
+          },
+        });
+      });
+
+      function runFilm() {
+        video.addEventListener("ended", finishFilm);
+        video.addEventListener("error", finishFilm);
+        timeout = window.setTimeout(finishFilm, VIDEO_TIMEOUT_MS);
+
+        gsap.to(film, { autoAlpha: 1, duration: 0.6, ease: "power2.out" });
+
+        video.muted = true;
+        video.currentTime = 0;
+        const playing = video.play();
+        // Refused outright (autoplay blocked, unsupported file): skip it
+        // rather than sit on a blank cream screen until the timeout.
+        if (playing) playing.catch(finishFilm);
+      }
 
       // THE SHIFT — the full-bleed plate contracts into the hero's left
       // column while the mark travels to its resting slot inside it. Both
@@ -143,14 +184,6 @@ export default function IntroLoader({ onFinish }) {
           },
         });
 
-        // The traced outline is an intro flourish; the hero's mark has no
-        // such rim, so it has to be gone before the two are swapped.
-        handoff.to(outline, {
-          opacity: 0,
-          duration: 0.4,
-          ease: "power2.in",
-        });
-
         // No hero to hand off to (a layout change, or this loader reused
         // somewhere else) — just get out of the way.
         if (!heroPanel || !heroLogo) {
@@ -165,17 +198,11 @@ export default function IntroLoader({ onFinish }) {
         const to = heroLogo.getBoundingClientRect();
 
         handoff
-          .to(
-            plate,
-            {
-              width: heroPanel.getBoundingClientRect().width,
-              duration: 1.15,
-              ease: "power4.inOut",
-            },
-            // Overlaps the tail of the rim fade rather than queueing behind
-            // it, so the shift doesn't feel like it stalls first.
-            "-=0.25"
-          )
+          .to(plate, {
+            width: heroPanel.getBoundingClientRect().width,
+            duration: 1.15,
+            ease: "power4.inOut",
+          })
           .to(
             logo,
             {
@@ -200,6 +227,15 @@ export default function IntroLoader({ onFinish }) {
           })
           .to(root, { opacity: 0, duration: 0.5 }, "+=0.05");
       }
+
+      // Run by ctx.revert(): an unmount mid-film must not leave the video
+      // playing or a stale listener able to start the handoff later.
+      return () => {
+        window.clearTimeout(timeout);
+        video.removeEventListener("ended", finishFilm);
+        video.removeEventListener("error", finishFilm);
+        video.pause();
+      };
     }, rootRef);
 
     return () => ctx.revert();
@@ -227,44 +263,18 @@ export default function IntroLoader({ onFinish }) {
         <div
           ref={logoRef}
           className="relative"
-          style={{ width: LOGO_WIDTH, height: LOGO_HEIGHT }}
+          style={{ width: "min(320px, 72vw)", aspectRatio: LOGO_ASPECT }}
         >
-          {/* The solid mark, clipped away to start and uncovered as the
-              count climbs. */}
+          {/* The wordmark, clipped away to start and uncovered as the count
+              climbs. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={fillRef}
-            src="/runwalLogo.svg"
-            alt="Runwal"
+            src={LOGO_SRC}
+            alt="Runwal The Central Park"
             className="absolute inset-0 h-full w-full"
-            style={{ clipPath: "inset(100% 0 0 0)" }}
+            style={{ clipPath: "inset(0 100% 0 0)" }}
           />
-
-          {/* The rim that traces itself around the mark. It matches the
-              plate in the artwork: 101 x 131 with an 8.5 corner radius. */}
-          <svg
-            ref={outlineRef}
-            viewBox="0 0 101 131"
-            fill="none"
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full"
-          >
-            {/* The inline dash hides the rim from the very first paint —
-                without it the stroke shows fully drawn until JS runs and
-                dashes it off. The measured path length replaces this
-                immediately; 460 only has to exceed the real ~445. */}
-            <rect
-              ref={strokeRef}
-              x="0.7"
-              y="0.7"
-              width="99.6"
-              height="129.6"
-              rx="8.2"
-              stroke="var(--color-sand)"
-              strokeWidth="1.1"
-              style={{ strokeDasharray: 460, strokeDashoffset: 460 }}
-            />
-          </svg>
         </div>
 
         {/* opacity 0 inline to match where the fade-in starts. Without it the
@@ -297,6 +307,31 @@ export default function IntroLoader({ onFinish }) {
             The Central Park
           </p>
         </div>
+      </div>
+
+      {/* The film, over everything else in the loader. Hidden (not just
+          transparent) until its turn, and preloading meanwhile so it's ready
+          by the time the count finishes. object-contain on a ground of the
+          film's own colour: the whole frame always shows — its line of type
+          runs nearly edge to edge, so cropping would cut words off. */}
+      <div
+        ref={filmRef}
+        className="absolute inset-0"
+        style={{
+          backgroundColor: VIDEO_GROUND,
+          opacity: 0,
+          visibility: "hidden",
+        }}
+      >
+        <video
+          ref={videoRef}
+          src={VIDEO_SRC}
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          className="h-full w-full object-contain"
+        />
       </div>
     </div>
   );

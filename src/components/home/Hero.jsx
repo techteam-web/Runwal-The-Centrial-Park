@@ -64,36 +64,28 @@ export default function Hero({ revealed }) {
             panel's own right edge, so it follows the column at every width. */}
         <div className="pointer-events-none absolute inset-y-0 left-full hidden w-[45%] bg-gradient-to-r from-forest-deep/85 via-forest-deep/25 to-transparent lg:block" />
 
+        {/* Phones and tablets: pinned to the panel's top-right corner, out of
+            the copy's way. Desktop: back in the column's flow, above the
+            heading. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={logoRef}
           data-hero-logo
-          src="/runwalLogo.svg"
+          src="/images/runwal-central-park-logo.webp"
           alt="Runwal The Central Park"
-          width={72}
-          height={93}
-          className="h-auto w-[68px] opacity-0 sm:w-20 lg:w-[84px] xl:w-[92px]"
+          width={1000}
+          height={282}
+          className="absolute top-6 right-6 h-auto w-[140px] opacity-0 sm:top-8 sm:right-8 sm:w-[180px] lg:static lg:w-[220px] xl:w-[250px]"
         />
 
         <div ref={copyRef}>
-          <div className="mt-8 h-px w-16 bg-mint/60 lg:w-20" />
+          <div className="h-px w-16 bg-mint/60 lg:mt-8 lg:w-20" />
 
           <h1 className="pointer-events-none mt-6 font-display text-[clamp(2.05rem,12.5cqw,4rem)] leading-[1.1] text-sand-light">
             Runwal
             <br />
             The Central Park
           </h1>
-
-          {/* The long copy would crowd a 26% column, so it's for phones and
-              tablets only — the desktop gets the photograph instead. */}
-          <p className="pointer-events-none mt-6 max-w-lg font-body text-base leading-relaxed text-sand/75 sm:text-lg lg:hidden">
-            Step inside every room in full 360°. Move between the living spaces,
-            the bedrooms and the balconies exactly as you would on a site visit.
-          </p>
-
-          <p className="pointer-events-none mt-5 hidden font-body text-[0.95rem] leading-relaxed text-sand/75 lg:block xl:mt-6 xl:text-base">
-            Step inside every room in full 360°.
-          </p>
 
           {/* One way in per unit, side by side. Two equal columns sized to the
               wider label, so the pair reads as a set rather than two buttons
@@ -103,10 +95,10 @@ export default function Hero({ revealed }) {
               these is ~340px wide, and the desktop column has 264px at 1280. */}
           <div className="mt-9 grid w-full max-w-[420px] grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:max-w-[460px]">
             <EnterButton href="/tour/3-5-bhk">
-              <span className="sr-only">View </span>3.5 BHK
+              <span className="sr-only">View </span>3.5 Bed
             </EnterButton>
             <EnterButton href="/tour/4-5-bhk">
-              <span className="sr-only">View </span>4.5 BHK
+              <span className="sr-only">View </span>4.5 Bed
             </EnterButton>
           </div>
 
